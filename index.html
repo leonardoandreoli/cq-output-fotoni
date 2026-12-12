@@ -29,16 +29,14 @@ td.off{background:repeating-linear-gradient(45deg,#e6e9ee,#e6e9ee 5px,#eef0f4 5p
 [hidden]{display:none!important}
 </style></head><body>
 <header><div><h1 id="h-mac">CQ Output fotoni</h1><small id="h-tit">Controllo di qualità acceleratore</small></div>
-<div id="azioni" hidden><button id="nuova">Nuova misura</button> <button id="apri">Apri misura</button> <button id="salva">Salva misura</button> <button id="cfgbtn">Cambia configurazione</button></div></header>
-<input type="file" id="f-cfg" accept=".json" hidden><input type="file" id="f-mis" accept=".json" hidden>
+<div id="azioni" hidden><button id="nuova">Nuova misura</button> <button id="apri">Apri misura</button> <button id="salva">Salva misura</button></div></header>
+<input type="file" id="f-mis" accept=".json" hidden>
 <main>
-<section id="setup"><h2>Primo avvio</h2><p>Scegli il file di configurazione della macchina (<b>configurazione_TB1.json</b>). Resta memorizzato in questo browser.</p>
-<button class="p" id="caricacfg">Carica configurazione</button><p class="note">I dati restano sul tuo computer: nulla viene inviato in rete.</p></section>
 <div id="app" hidden>
 <section><h2><b>1</b>Sessione</h2><div class="grid">
 <div><label for="data">Data</label><input type="date" id="data" data-k="data"></div>
 <div style="grid-column:span 2"><label for="tipoMisura">Tipo di misura</label><select id="tipoMisura" data-k="tipoMisura"></select></div>
-<div><label for="operatore">Controllo effettuato da</label><select id="operatore" data-k="operatore"></select></div></div></section>
+<div><label for="operatore">Controllo effettuato da</label><input id="operatore" data-k="operatore" list="nomi" autocomplete="off" placeholder="Nome e cognome"></div></div></section>
 <section><h2><b>2</b>Condizioni e set-up</h2><div class="grid">
 <div><label for="p">Pressione (hPa)</label><input id="p" data-k="p" inputmode="decimal"></div>
 <div><label for="tFant">T camera nel fantoccio (°C)</label><input id="tFant" data-k="tFant" inputmode="decimal"></div>
@@ -60,8 +58,9 @@ td.off{background:repeating-linear-gradient(45deg,#e6e9ee,#e6e9ee 5px,#eef0f4 5p
 <div style="grid-column:1/-1"><label for="noteOp">Note dell'operatore</label><textarea id="noteOp" data-k="noteOp" rows="2"></textarea></div>
 <div style="grid-column:1/-1"><label for="noteFis">Note dello specialista in fisica medica</label><textarea id="noteFis" data-k="noteFis" rows="2"></textarea></div>
 <div><label for="giudizio">Giudizio sulla qualità tecnica dell'impianto</label><select id="giudizio" data-k="giudizio"></select></div>
-<div><label for="fisico">Specialista in Fisica Medica</label><select id="fisico" data-k="fisico"></select></div></div></section>
+<div><label for="fisico">Specialista in Fisica Medica</label><input id="fisico" data-k="fisico" list="nomi" autocomplete="off" placeholder="Nome e cognome"></div></div></section>
 </div></main>
+<datalist id="nomi"></datalist>
 <div id="barra" hidden><div class="in"><div id="stato"></div><div><button class="p" id="pdf1">PDF rapporto (1 pagina)</button> <button id="pdf2">PDF completo (tracciabilità)</button></div></div></div>
 <script>/** @license
  *
@@ -517,7 +516,8 @@ if(typeof module!=='undefined') module.exports={calcola,xround,ENERGIE_PER_RIGA,
 <script>const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let CFG=null,S=null,R=null,modificata=false;
+const CFG={"tipo": "config-cq-output", "versione": "rev.12", "macchina": "TB-1 VARIAN_FOTONI", "titolo": "OUTPUT, LINEARITA' CARICA-UM, RIPRODUCIBILITA' AL VARIARE DEL D/R", "tipiMisura": ["CQ (periodico)", "controllo per regolazione camere-monitor", "verifica (service) regolazione camere-monitor", "verifica (medicale) regolazione camere-monitor"], "elettrometri": [{"nome": "01_R_Webline PTW", "kel": 1}, {"nome": "02_F_Unidos E PTW (# 1)", "kel": 1}, {"nome": "03_F_Unidos E PTW (# 2)", "kel": 1}, {"nome": "04_F_Unidos E PTW (# 3)", "kel": 1}, {"nome": "05_F_Tandem PTW", "kel": 1}, {"nome": "06_F_Tandem XDR PTW", "kel": 1}], "camere": [{"nome": "01_R_0.6 farmer 30013 (SN.11976) (+400V)", "riferimento": true, "NDW": 53560000, "kpol60Co": 1}, {"nome": "02_F_0.3 semiflex 31013 (SN.1543) (+400V)", "relAcqua": null, "relRW3": null}, {"nome": "03_F_0.6 farmer 30013 (SN.1596) (+400V)", "relAcqua": {"X6": 0.9917, "X10": 0.9917, "X6-FFF": 0.9917, "X10-FFF": 0.9917}, "relRW3": {"X6": 0.9917, "X10": 0.9917, "X6-FFF": 0.9917, "X10-FFF": 0.9917}}, {"nome": "04_F_0.125 semiflex 31010 (SN.03637) (+400V)", "relAcqua": {"X6": 5.463330219286425, "X10": 5.457647848781918, "X6-FFF": 5.431383714910534, "X10-FFF": 5.422920108607633}, "relRW3": {"X6": 5.424752642753196, "X10": 5.418526916870656, "X6-FFF": 5.419508195122128, "X10-FFF": 5.3986088232102}}, {"nome": "05_F_0.125 semiflex 31010 (SN.03638) (+400V)", "relAcqua": null, "relRW3": null}, {"nome": "06_F_0.125 semiflex 31002 (SN.0082) (+400V)", "relAcqua": null, "relRW3": null}, {"nome": "07_F_0.3 semiflex 31003 (SN.0799) (+400V)", "relAcqua": null, "relRW3": null}, {"nome": "08_F_0.07 semiflex 31021 (SN.145021) (+400V)", "relAcqua": {"X6": 10.738447613210676, "X10": 10.754795843465663, "X6-FFF": 10.714740140170964, "X10-FFF": 10.69237496000982}, "relRW3": {"X6": 10.67503943771248, "X10": 10.691261443719183, "X6-FFF": 10.596952050219983, "X10-FFF": 10.546148232550067}}], "energie": [{"id": "X6", "etaCGyUM": 1, "pdd10": 0.665, "kpol": 1, "ks": 1.002, "kQ": 0.993, "kRW3": 1.0163613673241858}, {"id": "X10", "etaCGyUM": 1, "pdd10": 0.738, "kpol": 1, "ks": 1.002, "kQ": 0.981, "kRW3": 1.022750843613054}, {"id": "X6-FFF", "etaCGyUM": 1, "pdd10": 0.635, "kpol": 1, "ks": 1.005, "kQ": 0.996, "kRW3": 1.0198868420536222}, {"id": "X10-FFF", "etaCGyUM": 1, "pdd10": 0.713, "kpol": 1, "ks": 1.008, "kQ": 0.986, "kRW3": 1.0265105931059615}], "giudizi": ["impianto idoneo", "impianto non-idoneo", "impianto parzialmente idoneo"], "umSelezionabili": [5, 10, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], "dr": [100, 200, 400, 600, 800, 1000, 1400, 1600, 2400]};
+let S=null,R=null,modificata=false;
 const oggi=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const nuovaSessione=()=>({tipo:'misura-cq-output',data:oggi(),tipoMisura:CFG.tipiMisura[0],p:'',tFant:'',tAria:'',dr:400,elettrometro:'',camera:'',fantoccio:'',um:{2:'',3:'',4:''},mis:{},cm:{},noteOp:'',noteFis:'',operatore:'',giudizio:'',fisico:''});
 const it=(v,d)=>v===null||v===undefined?'–':v.toFixed(d).replace('.',',');
@@ -534,8 +534,10 @@ function tabelle(){
   $('t2').innerHTML=testa+[2,3,4].map(i=>riga(i,`<select data-g="um" data-kk="${i}" aria-label="UM misura ${i}"><option value=""></option>${CFG.umSelezionabili.map(u=>`<option${String(S.um[i])===String(u)?' selected':''}>${u}</option>`).join('')}</select>`,'<span class="drv"></span>')).join('');
   $('t3').innerHTML=testa+[5,6,7,8,9,10,11,12].map(i=>riga(i,100,DR_FISSI[i])).join('');
 }
+const elencoNomi=()=>{$('nomi').innerHTML=(store.get('cq-nomi')||[]).map(n=>`<option value="${esc(n)}">`).join('')};
+function ricordaNomi(){const n=new Set(store.get('cq-nomi')||[]);[S.operatore,S.fisico].forEach(x=>{if(x&&x.trim())n.add(x.trim())});store.set('cq-nomi',[...n]);elencoNomi()}
 function riempi(){
-  opzioni($('tipoMisura'),CFG.tipiMisura);opzioni($('operatore'),CFG.operatori,true);opzioni($('fisico'),CFG.fisici,true);opzioni($('giudizio'),CFG.giudizi,true);
+  opzioni($('tipoMisura'),CFG.tipiMisura);elencoNomi();opzioni($('giudizio'),CFG.giudizi,true);
   opzioni($('dr'),CFG.dr);opzioni($('elettrometro'),CFG.elettrometri.map(e=>e.nome),true);
   opzioni($('camera'),CFG.camere.map(c=>[c.nome,camDisponibile(c)?c.nome:c.nome+' (fattori mancanti)',!camDisponibile(c)]),true);
   opzioni($('fantoccio'),['acqua','RW3'],true);
@@ -582,7 +584,7 @@ function aggiorna(){
     else{st.className='ok';st.textContent=`✔ ${x.valutati} controlli eseguiti, tutti conformi`+(x.outMancanti.length?' · output non misurato: '+x.outMancanti.join(', '):'')}}
   $('pdf1').disabled=$('pdf2').disabled=m.length>0;
 }
-function mostra(){$('setup').hidden=true;$('app').hidden=$('azioni').hidden=$('barra').hidden=false;riempi();aggiorna()}
+function mostra(){$('app').hidden=$('azioni').hidden=$('barra').hidden=false;riempi();aggiorna()}
 function cambia(ev){
   const el=ev.target;
   if(el.dataset.k)S[el.dataset.k]=el.value;else if(el.dataset.g)S[el.dataset.g][el.dataset.kk]=el.value;else return;
@@ -595,9 +597,6 @@ document.addEventListener('keydown',ev=>{
   const c=tutti.filter(x=>x.dataset.kk.split('|')[1]===col),n=c[c.indexOf(el)+1];if(n)n.focus();
 });
 function leggi(file,fn){const r=new FileReader();r.onload=()=>{try{fn(JSON.parse(r.result))}catch(e){alert('File non valido: '+e.message)}};r.readAsText(file)}
-function validaCfg(c){if(c.tipo!=='config-cq-output'||!Array.isArray(c.camere)||!c.camere.some(x=>x.riferimento)||!Array.isArray(c.energie))throw new Error('non è un file di configurazione');}
-$('caricacfg').onclick=$('cfgbtn').onclick=()=>$('f-cfg').click();
-$('f-cfg').onchange=e=>{const f=e.target.files[0];if(f)leggi(f,c=>{validaCfg(c);CFG=c;store.set('cq-config',c);S=S||nuovaSessione();mostra()});e.target.value=''};
 $('apri').onclick=()=>$('f-mis').click();
 $('f-mis').onchange=e=>{const f=e.target.files[0];if(f)leggi(f,m=>{if(m.tipo!=='misura-cq-output')throw new Error('non è un file di misura');S=Object.assign(nuovaSessione(),m);modificata=false;store.set('cq-sessione',S);mostra()});e.target.value=''};
 const nomeFile=()=>`${CFG.macchina.split(/[ _]/)[0]}_fotoni_${(S.data||oggi()).replace(/-/g,'')}`;
@@ -606,6 +605,7 @@ $('nuova').onclick=()=>{if(modificata&&!confirm('Azzerare la misura corrente? Se
 
 // ---- PDF ----
 function pdf(completo){
+  ricordaNomi();
   const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'mm',format:'a4'});let y=12;
   const W=210,M=12,x=riepilogo(),E=ids();
   const colori={ok:[228,244,234],att:[255,240,204],ko:[253,228,226]};
@@ -654,7 +654,6 @@ function pdf(completo){
 }
 $('pdf1').onclick=()=>pdf(false);$('pdf2').onclick=()=>pdf(true);
 const camDisponibile=c=>!!(c.riferimento||(c.relAcqua&&c.relRW3));
-CFG=store.get('cq-config');
-if(CFG){try{validaCfg(CFG);S=Object.assign(nuovaSessione(),store.get('cq-sessione')||{});mostra()}catch(e){CFG=null}}
+S=Object.assign(nuovaSessione(),store.get('cq-sessione')||{});mostra();
 </script>
 </body></html>
